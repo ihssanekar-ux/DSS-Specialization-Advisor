@@ -1,1 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Support System - Specialization Selection</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="dashboard">
+  <header class="topbar">
+    <div class="container">
+      <h1>Decision Support System</h1>
+      <p class="subtitle">University Specialization Selection Advisor (Weighted Sum Model)</p>
+    </div>
+  </header>
 
+  <main class="container main-content">
+    <section class="card">
+      <h2>About the System</h2>
+      <p>
+        This decision support system compares university specialities across weighted evaluation
+        criteria to recommend the most suitable option for each student.
+      </p>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <span class="summary-number">4</span>
+          <span class="summary-label">Specialities</span>
+        </div>
+        <div class="summary-box">
+          <span class="summary-number">6</span>
+          <span class="summary-label">Criteria (Weight = 1.00)</span>
+        </div>
+        <div class="summary-box">
+          <span class="summary-number" id="studentsCount">-</span>
+          <span class="summary-label">Students</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Select a Student</h2>
+      <div id="dashboardStatus" class="status-box hidden" role="status"></div>
+
+      <form id="studentSelectForm" class="selector-form">
+        <label for="studentSelect">Choose Student:</label>
+        <div class="selector-row">
+          <select id="studentSelect" name="student_id" required>
+            <option value="">-- Select a student --</option>
+          </select>
+          <button type="submit" id="viewResultsBtn" class="btn-primary">View Results</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
