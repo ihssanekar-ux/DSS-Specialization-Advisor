@@ -1,1 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Specialization Results - Decision Support System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="results">
+  <header class="topbar">
+    <div class="container topbar-flex">
+      <div>
+        <h1>Specialization Evaluation Results</h1>
+        <p class="subtitle">Weighted Sum Model Ranking &amp; Recommendation</p>
+      </div>
+      <a href="index.html" class="btn-secondary">Back to Dashboard</a>
+    </div>
+  </header>
 
+  <main class="container main-content">
+    <div id="resultsStatus" class="status-box" role="status">Loading results...</div>
+
+    <section id="resultsContent" class="hidden">
+      <div class="card">
+        <h2>Selected Student</h2>
+        <p id="studentInfo" class="student-highlight"></p>
+      </div>
+
+      <div class="card recommendation-card">
+        <h2>Recommended Speciality</h2>
+        <p id="recommendationText" class="recommendation-text"></p>
+      </div>
+
+      <div class="card">
+        <h2>Specialities Ranking (Descending)</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Speciality</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Scores Comparison Chart</h2>
+        <div id="barChart" class="bar-chart"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
