@@ -1,0 +1,5 @@
+# Local database configuration
+backend/config.local.php
+
+# Environment variables
+.env
