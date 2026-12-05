@@ -1,6 +1,5 @@
-
 const API_BASE = "../backend/api";
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 
 const MOCK_STUDENTS = [
   { id: 1, student_number: "20261001", full_name: "Amina Benali" },
