@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - DSS</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    background: #f3f5f9;
+    color: #263445;
+    font-family: Arial, sans-serif;
+}
+
+.admin-container {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-header h1 { margin-bottom: 7px; }
+
+.page-header a {
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.page-header a:hover { background: #1d4ed8; }
+
+.section-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    box-shadow: 0 3px 14px rgba(0,0,0,.06);
+}
+
+.section-card h2 {
+    margin-top: 0;
+    margin-bottom: 18px;
+    font-size: 21px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5dce5;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.save-btn {
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+}
+
+.edit-btn {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.cancel-btn {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+    min-width: 500px;
+}
+
+th, td {
+    padding: 13px 11px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    background: #f1f4f8;
+    font-weight: 600;
+}
+
+.student-card {
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    margin-top: 18px;
+    overflow: hidden;
+}
+
+.student-card-header {
+    background: #f1f5f9;
+    padding: 17px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.student-card-header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.student-info {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.student-card-body { padding: 12px 18px; }
+
+.student-card table {
+    margin-top: 0;
+    min-width: 550px;
+}
+
+.empty-message {
+    color: #64748b;
+    text-align: center;
+    padding: 20px;
+}
+
+#statusMessage {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    display: none;
+}
+
+#statusMessage.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+}
+
+#statusMessage.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hint {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+@media(max-width:600px) {
+    .section-card { padding: 17px; }
+    .admin-container { padding: 0 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="admin-container">
+
+    <div class="page-header">
+        <div>
+            <h1>Data Management</h1>
+            <p>Manage students, specialities, criteria and evaluations.</p>
+        </div>
+
+        <a href="index.html?version=3">Back to Student Portal</a>
+    </div>
+
+    <div id="statusMessage" role="status"></div>
+
+    <!-- STUDENTS -->
+    <section class="section-card">
+        <h2>Students Management</h2>
+
+        <form id="studentForm">
+            <div class="form-grid">
+                <input id="studentNumber" placeholder="Student Number" required>
+                <input id="studentName" placeholder="Full Name" required>
+                <input id="studentEmail" type="email" placeholder="Email">
+            </div>
+
+            <div class="form-actions">
+                <button class="save-btn" type="submit" id="studentSaveBtn">Save Student</button>
+                <button class="cancel-btn" type="button" onclick="clearStudentForm()">Clear</button>
+            </div>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Number</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SPECIALITIES -->
+    <section class="section-card">
+        <h2>Specialities Management</h2>
+
+        <form id="specialityForm">
+            <div class="form-grid">
+                <input id="specialityName" placeholder="Speciality Name" required>
+                <input id="specialityDescription" placeholder="Description">
+            </div>
+
+            <div class="form-actions">
+                <button class="save-btn" type="submit" id="specialitySaveBtn">Save Speciality</button>
+                <button class="cancel-btn" type="button" onclick="clearSpecialityForm()">Clear</button>
+            </div>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="specialitiesTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- CRITERIA -->
+    <section class="section-card">
+        <h2>Criteria Management</h2>
+        <p>Manage decision criteria, their types and weights.</p>
+
+        <form id="criteriaForm">
+            <div class="form-grid">
+                <input id="criteriaName" placeholder="Criterion Name" required>
+
+                <select id="criteriaType" required>
+                    <option value="">Select Type</option>
+                    <option value="max">Maximize</option>
+                    <option value="min">Minimize</option>
+                </select>
+
+                <input id="criteriaWeight" type="number"
+                       min="0.01" max="1" step="0.01"
+                       placeholder="Weight (e.g. 0.20)" required>
+            </div>
+
+            <div class="form-actions">
+                <button class="save-btn" type="submit" id="criteriaSaveBtn">Save Criterion</button>
+                <button class="cancel-btn" type="button" onclick="clearCriteriaForm()">Clear</button>
+            </div>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Weight</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="criteriaTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- EVALUATIONS -->
+    <section class="section-card">
+        <h2>Evaluations Management</h2>
+        <p>Add and manage student evaluations for each speciality and criterion.</p>
+        <p class="hint">Evaluation values must be between 1 and 10.</p>
+
+        <form id="evaluationForm">
+            <div class="form-grid">
+                <select id="evaluationStudent" required>
+                    <option value="">Select Student</option>
+                </select>
+
+                <select id="evaluationSpeciality" required>
+                    <option value="">Select Speciality</option>
+                </select>
+
+                <select id="evaluationCriterion" required>
+                    <option value="">Select Criterion</option>
+                </select>
+
+                <input id="evaluationValue" type="number"
+                       min="1" max="10" step="0.01"
+                       placeholder="Evaluation (1-10)" required>
+            </div>
+
+            <div class="form-actions">
+                <button class="save-btn" type="submit" id="evaluationSaveBtn">Save Evaluation</button>
+                <button class="cancel-btn" type="button" onclick="clearEvaluationForm()">Clear</button>
+            </div>
+        </form>
+
+        <div id="evaluationsByStudent"></div>
+    </section>
+
+</main>
+
+<script>
+const API = "../backend/api/";
+
+let students = [];
+let specialities = [];
+let criteria = [];
+let evaluations = [];
+
+let editingStudentId = null;
+let editingSpecialityId = null;
+let editingCriteriaId = null;
+let editingEvaluationId = null;
+
+const $ = id => document.getElementById(id);
+
+function showStatus(message, error = false) {
+    const box = $("statusMessage");
+    box.textContent = message;
+    box.className = error ? "error" : "success";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function request(endpoint, method = "GET", data = null) {
+    const response = await fetch(API + endpoint + ".php", {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: data ? JSON.stringify(data) : undefined
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Request failed.");
+    }
+
+    return result;
+}
+
+function addCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value ?? "";
+    row.appendChild(cell);
+    return cell;
+}
+
+function addActionButtons(cell, editFunction, deleteFunction) {
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.className = "edit-btn";
+    edit.textContent = "Edit";
+    edit.type = "button";
+    edit.onclick = editFunction;
+
+    const del = document.createElement("button");
+    del.className = "delete-btn";
+    del.textContent = "Delete";
+    del.type = "button";
+    del.onclick = deleteFunction;
+
+    actions.append(edit, del);
+    cell.appendChild(actions);
+}
+
+function fillSelect(selectId, data, labelField) {
+    const select = $(selectId);
+    const oldValue = select.value;
+
+    select.innerHTML = '<option value="">Select</option>';
+
+    data.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item[labelField];
+        select.appendChild(option);
+    });
+
+    if (data.some(item => String(item.id) === oldValue)) {
+        select.value = oldValue;
+    }
+}
+
+/* STUDENTS */
+
+function renderStudents() {
+    const body = $("studentsTable");
+    body.innerHTML = "";
+
+    students.forEach(student => {
+        const row = document.createElement("tr");
+
+        addCell(row, student.id);
+        addCell(row, student.student_number);
+        addCell(row, student.full_name);
+        addCell(row, student.email);
+
+        const actions = document.createElement("td");
+
+        addActionButtons(
+            actions,
+            () => {
+                editingStudentId = student.id;
+                $("studentNumber").value = student.student_number;
+                $("studentName").value = student.full_name;
+                $("studentEmail").value = student.email || "";
+                $("studentSaveBtn").textContent = "Update Student";
+            },
+            () => deleteRecord("students", student.id, "student")
+        );
+
+        row.appendChild(actions);
+        body.appendChild(row);
+    });
+}
+
+function clearStudentForm() {
+    editingStudentId = null;
+    $("studentForm").reset();
+    $("studentSaveBtn").textContent = "Save Student";
+}
+
+$("studentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const data = {
+        student_number: $("studentNumber").value.trim(),
+        full_name: $("studentName").value.trim(),
+        email: $("studentEmail").value.trim()
+    };
+
+    try {
+        await request(
+            "students",
+            editingStudentId ? "PUT" : "POST",
+            editingStudentId ? { ...data, id: editingStudentId } : data
+        );
+
+        clearStudentForm();
+        await refreshAll();
+        showStatus("Student saved successfully.");
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+/* SPECIALITIES */
+
+function renderSpecialities() {
+    const body = $("specialitiesTable");
+    body.innerHTML = "";
+
+    specialities.forEach(item => {
+        const row = document.createElement("tr");
+
+        addCell(row, item.id);
+        addCell(row, item.name);
+        addCell(row, item.description);
+
+        const actions = document.createElement("td");
+
+        addActionButtons(
+            actions,
+            () => {
+                editingSpecialityId = item.id;
+                $("specialityName").value = item.name;
+                $("specialityDescription").value = item.description || "";
+                $("specialitySaveBtn").textContent = "Update Speciality";
+            },
+            () => deleteRecord("specialities", item.id, "speciality")
+        );
+
+        row.appendChild(actions);
+        body.appendChild(row);
+    });
+}
+
+function clearSpecialityForm() {
+    editingSpecialityId = null;
+    $("specialityForm").reset();
+    $("specialitySaveBtn").textContent = "Save Speciality";
+}
+
+$("specialityForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const data = {
+        name: $("specialityName").value.trim(),
+        description: $("specialityDescription").value.trim()
+    };
+
+    try {
+        await request(
+            "specialities",
+            editingSpecialityId ? "PUT" : "POST",
+            editingSpecialityId ? { ...data, id: editingSpecialityId } : data
+        );
+
+        clearSpecialityForm();
+        await refreshAll();
+        showStatus("Speciality saved successfully.");
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+/* CRITERIA */
+
+function renderCriteria() {
+    const body = $("criteriaTable");
+    body.innerHTML = "";
+
+    criteria.forEach(item => {
+        const row = document.createElement("tr");
+
+        addCell(row, item.id);
+        addCell(row, item.name);
+        addCell(row, item.criterion_type === "max" ? "Maximize" : "Minimize");
+        addCell(row, Number(item.weight).toFixed(2));
+
+        const actions = document.createElement("td");
+
+        addActionButtons(
+            actions,
+            () => {
+                editingCriteriaId = item.id;
+                $("criteriaName").value = item.name;
+                $("criteriaType").value = item.criterion_type;
+                $("criteriaWeight").value = item.weight;
+                $("criteriaSaveBtn").textContent = "Update Criterion";
+            },
+            () => deleteRecord("criteria", item.id, "criterion")
+        );
+
+        row.appendChild(actions);
+        body.appendChild(row);
+    });
+}
+
+function clearCriteriaForm() {
+    editingCriteriaId = null;
+    $("criteriaForm").reset();
+    $("criteriaSaveBtn").textContent = "Save Criterion";
+}
+
+$("criteriaForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const data = {
+        name: $("criteriaName").value.trim(),
+        criterion_type: $("criteriaType").value,
+        weight: Number($("criteriaWeight").value)
+    };
+
+    if (data.weight <= 0 || data.weight > 1) {
+        showStatus("Weight must be greater than 0 and no more than 1.", true);
+        return;
+    }
+
+    try {
+        await request(
+            "criteria",
+            editingCriteriaId ? "PUT" : "POST",
+            editingCriteriaId ? { ...data, id: editingCriteriaId } : data
+        );
+
+        clearCriteriaForm();
+        await refreshAll();
+        showStatus("Criterion saved successfully.");
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+/* EVALUATIONS */
+
+function renderEvaluations() {
+    const container = $("evaluationsByStudent");
+    container.innerHTML = "";
+
+    students.forEach(student => {
+        const studentEvaluations = evaluations.filter(
+            item => Number(item.student_id) === Number(student.id)
+        );
+
+        const card = document.createElement("div");
+        card.className = "student-card";
+
+        const header = document.createElement("div");
+        header.className = "student-card-header";
+
+        const information = document.createElement("div");
+
+        const name = document.createElement("h3");
+        name.textContent = student.full_name;
+
+        const number = document.createElement("div");
+        number.className = "student-info";
+        number.textContent = "Student Number: " + student.student_number;
+
+        information.append(name, number);
+
+        const count = document.createElement("span");
+        count.className = "hint";
+        count.textContent = studentEvaluations.length + " evaluations";
+
+        header.append(information, count);
+
+        const cardBody = document.createElement("div");
+        cardBody.className = "student-card-body";
+
+        if (studentEvaluations.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-message";
+            empty.textContent = "No evaluations recorded for this student.";
+            cardBody.appendChild(empty);
+        } else {
+            const wrapper = document.createElement("div");
+            wrapper.className = "table-wrapper";
+
+            const table = document.createElement("table");
+
+            const thead = document.createElement("thead");
+            const headRow = document.createElement("tr");
+
+            ["Speciality", "Criterion", "Evaluation", "Actions"].forEach(label => {
+                const th = document.createElement("th");
+                th.textContent = label;
+                headRow.appendChild(th);
+            });
+
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            studentEvaluations.forEach(item => {
+                const row = document.createElement("tr");
+
+                addCell(row, item.speciality_name);
+                addCell(row, item.criterion_name);
+                addCell(row, item.value);
+
+                const actions = document.createElement("td");
+
+                addActionButtons(
+                    actions,
+                    () => {
+                        editingEvaluationId = item.id;
+
+                        $("evaluationStudent").value = item.student_id;
+                        $("evaluationSpeciality").value = item.speciality_id;
+                        $("evaluationCriterion").value = item.criterion_id;
+                        $("evaluationValue").value = item.value;
+
+                        $("evaluationSaveBtn").textContent = "Update Evaluation";
+
+                        $("evaluationForm").scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+                    },
+                    () => deleteRecord("evaluations", item.id, "evaluation")
+                );
+
+                row.appendChild(actions);
+                tbody.appendChild(row);
+            });
+
+            table.appendChild(tbody);
+            wrapper.appendChild(table);
+            cardBody.appendChild(wrapper);
+        }
+
+        card.append(header, cardBody);
+        container.appendChild(card);
+    });
+}
+
+function clearEvaluationForm() {
+    editingEvaluationId = null;
+    $("evaluationForm").reset();
+    $("evaluationSaveBtn").textContent = "Save Evaluation";
+}
+
+$("evaluationForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const data = {
+        student_id: Number($("evaluationStudent").value),
+        speciality_id: Number($("evaluationSpeciality").value),
+        criterion_id: Number($("evaluationCriterion").value),
+        value: Number($("evaluationValue").value)
+    };
+
+    if (data.value < 1 || data.value > 10) {
+        showStatus("Evaluation must be between 1 and 10.", true);
+        return;
+    }
+
+    try {
+        await request(
+            "evaluations",
+            editingEvaluationId ? "PUT" : "POST",
+            editingEvaluationId ? { ...data, id: editingEvaluationId } : data
+        );
+
+        clearEvaluationForm();
+        await refreshAll();
+        showStatus("Evaluation saved successfully.");
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+});
+
+/* DELETE */
+
+async function deleteRecord(endpoint, id, label) {
+    if (!confirm("Are you sure you want to delete this " + label + "?")) {
+        return;
+    }
+
+    try {
+        await request(endpoint, "DELETE", { id: Number(id) });
+
+        await refreshAll();
+        showStatus(label.charAt(0).toUpperCase() + label.slice(1) + " deleted successfully.");
+    } catch (error) {
+        showStatus(error.message, true);
+    }
+}
+
+/* LOAD DATA */
+
+async function refreshAll() {
+    const results = await Promise.all([
+        request("students"),
+        request("specialities"),
+        request("criteria"),
+        request("evaluations")
+    ]);
+
+    students = results[0];
+    specialities = results[1];
+    criteria = results[2];
+    evaluations = results[3];
+
+    renderStudents();
+    renderSpecialities();
+    renderCriteria();
+    renderEvaluations();
+
+    fillSelect("evaluationStudent", students, "full_name");
+    fillSelect("evaluationSpeciality", specialities, "name");
+    fillSelect("evaluationCriterion", criteria, "name");
+}
+
+refreshAll()
+    .then(() => showStatus("Management page loaded successfully."))
+    .catch(error => showStatus(error.message, true));
+
+</script>
+
+</body>
+</html>
