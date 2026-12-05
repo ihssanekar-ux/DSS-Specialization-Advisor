@@ -1,11 +1,10 @@
-
 # Evaluation Criteria and Weights
 
 ## 1. Purpose
 
 This document presents the evaluation criteria, their types, and their weights for the Decision Support System for University Specialization Selection.
 
-The system compares university specializations using the Weighted Sum Model (WSM) and uses the resulting scores to rank the alternatives and provide a recommendation.
+The system compares university specializations using the Weighted Sum Model (WSM). The resulting scores are used to rank the alternatives and provide a recommendation.
 
 ## 2. Alternatives
 
@@ -39,7 +38,7 @@ The criterion type indicates the preferred direction of the evaluation:
 - **Maximize:** A higher evaluation value is preferred.
 - **Minimize:** A lower evaluation value is preferred.
 
-For the **Difficulty** criterion, the project statement specifies that a higher value means that the specialization is more difficult. Therefore, this criterion is treated as a minimization criterion.
+For the **Difficulty** criterion, a higher value represents greater difficulty. Therefore, this criterion is treated as a minimization criterion.
 
 ## 5. Evaluation Scale
 
@@ -49,9 +48,9 @@ For Difficulty, a higher score represents greater difficulty.
 
 ## 6. Weighted Sum Model (WSM)
 
-The project uses the **Weighted Sum Model (WSM)** to evaluate and rank the available specializations.
+The system uses the **Weighted Sum Model (WSM)** to evaluate and rank the available specializations.
 
-The process described in the project statement is:
+The implemented process is:
 
 1. Obtain the evaluation value of each specialization for each criterion.
 2. Normalize the evaluation values according to the criterion type (Maximize or Minimize).
@@ -61,14 +60,59 @@ The process described in the project statement is:
 6. Recommend the specialization with the highest overall score.
 7. Identify a tie if two or more specializations obtain the same score.
 
-### Normalization Formula
+### 6.1 Min–Max Normalization
 
-The project statement requires normalization according to criterion type, but it does not specify the exact normalization formula.
+The project statement requires normalization according to criterion type but does not specify an exact normalization formula. For the implementation of this system, **Min–Max normalization** is used.
 
-The formula to be implemented must therefore be confirmed with the instructor before implementation. No specific formula is assumed in this document.
+For each criterion, the minimum and maximum evaluation values among the alternatives being compared are identified:
 
-## 7. Source and Validation Notes
+- `x_ij`: Evaluation value of alternative i for criterion j.
+- `min_j`: Minimum evaluation value for criterion j.
+- `max_j`: Maximum evaluation value for criterion j.
+- `r_ij`: Normalized value of alternative i for criterion j.
 
-The criteria, criterion types, weights, evaluation scale, and general WSM process in this document are taken from the official DSS final project statement.
+**For a Maximization criterion:**
 
-The exact normalization formula remains to be confirmed with the instructor.
+\[
+r_{ij} = \frac{x_{ij} - min_j}{max_j - min_j}
+\]
+
+**For a Minimization criterion:**
+
+\[
+r_{ij} = \frac{max_j - x_{ij}}{max_j - min_j}
+\]
+
+These formulas convert the criterion values to a normalized scale from 0 to 1, where a higher normalized value represents a more favorable result.
+
+If all alternatives have the same evaluation value for a criterion (`max_j = min_j`), the implementation assigns a normalized value of **1** to every alternative for that criterion. This special case avoids division by zero and treats the criterion as providing no difference between the alternatives.
+
+### 6.2 Weighted Score Calculation
+
+After normalization, the overall score of each alternative is calculated using:
+
+\[
+Score_i = \sum_{j=1}^{n} (w_j \times r_{ij})
+\]
+
+Where:
+
+- `Score_i`: Overall score of alternative i.
+- `w_j`: Weight of criterion j.
+- `r_ij`: Normalized value of alternative i for criterion j.
+- `n`: Total number of criteria (six in this project).
+
+Since the criterion weights sum to 1.00 and the normalized values are between 0 and 1, the overall score is also between 0 and 1.
+
+### 6.3 Ranking and Recommendation
+
+After calculating the overall score for each specialization, the system sorts the alternatives in descending order. The specialization with the highest score is presented as the recommended alternative.
+
+If two or more specializations obtain the same overall score, the system identifies them as tied according to the implemented comparison.
+
+## 7. Source and Implementation Notes
+
+- The alternatives, evaluation criteria, criterion types, weights, evaluation scale, and general WSM process are based on the official DSS final project statement.
+- The project statement does not specify the exact normalization formula.
+- **Min–Max normalization is the formula used in the implemented application.** It is documented here to describe the actual system implementation and should not be interpreted as a formula explicitly prescribed by the project statement.
+- The special-case rule for a criterion whose minimum and maximum values are equal (assigning a normalized value of 1) describes the behavior implemented in the application.
